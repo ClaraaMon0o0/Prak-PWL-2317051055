@@ -8,41 +8,46 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public $userModel;
-    public $kelasModel;
+    protected $userModel;
+    protected $kelasModel;
 
     public function __construct()
     {
-        $this->userModel = new UserModel();
+        $this->userModel  = new UserModel();
         $this->kelasModel = new Kelas();
     }
-    public function create(){
-        $kelasModel =  new Kelas();
-        $kelas = $kelasModel->getKelas();
+
+    // FORM CREATE USER
+    public function create()
+    {
         $data = [
             'title' => 'Create User',
-            'kelas' => $kelas,
+            'kelas' => $this->kelasModel->getKelas(),
         ];
+
         return view('create_user', $data);
     }
-    public function index(){
+
+    // LIST USER
+    public function index()
+    {
         $data = [
             'title' => 'List User',
             'users' => $this->userModel->getUser(),
         ];
+
         return view('list_user', $data);
     }
-    public function store(Request $request){
+
+    // SIMPAN DATA
+    public function store(Request $request)
+    {
         $this->userModel->create([
-            'nama' => $request->input('nama'),
-            'npm' => $request->input('npm'),
-            'kelas_id' => $request->input('kelas_id'),
+            'nama'     => $request->nama,
+            'nim'      => $request->npm, // ✅ mapping sesuai modul
+            'kelas_id' => $request->kelas_id,
         ]);
-        return redirect()->to('/user');
-    }
-    public function getUser(){
-        return $this->join('kelas','kelas.id','=','user.kelas_id')
-                    ->select('user.*','kelas.nama_kelas as nama_kelas')
-                    ->get();
+
+        return redirect()->route('user.index');
     }
 }
